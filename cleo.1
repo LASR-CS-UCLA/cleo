@@ -9,7 +9,8 @@ cleo \- customizable distributed packet flooding tool
 .na
 .B cleo -v
 
-.B cleo S
+.B cleo S 
+.I myIP
 
 .B cleo M 
 .B STOP 
@@ -76,8 +77,8 @@ attack packets carry 255 value in TOS field in IP header. This is useful if you 
 .B cleo -v
 gives the version number and prints usage.
 
-.B cleo S
-starts the slave code on the machine. Slave waits for the master's commands and spawns a separate thread to attack the victim. 
+.B cleo S \fImyIP\fP
+starts the slave code on the machine. The second argument is the IP address of the machine. Slave waits for the master's commands and spawns a separate thread to attack the victim. 
 
 .B cleo M \fIargs\fP
 sends the command contained in \fIargs\fP to the slaves specified in \fIslavefile\fP. 
@@ -135,7 +136,7 @@ Gradual pulse attack
 .RB "Set packet size. If \fIpsize\fP is specified, all packets will have fixed size \fIpsize\fP. If " "VAR \fIpmin pmax\fP" " is specified, size of each packet will be chosen randomly between \fIpmin\fP and \fIpmax\fP. All values are in Bytes."
 .TP 
 .B \-P
-.RB "Customize targetted ports. Options are: " "FIX \fIportfile\fP" "\ - port numbers will be chosen randomly out of numbers specified in \fIportfile\fP (one number per line), and " "RANDOM" "\ - random ports will be flooded." 
+.RB "Customize targetted ports. Options are: " "FIX \fIportfile\fP" "\ - port numbers will be chosen randomly out of numbers specified in \fIportfile\fP, and " "RANDOM" "\ - random ports will be flooded. If ports are fixed, \fIportfile\fP should contain sets of three numbers (a number per line), first number in a set denotes destination port, the other two denote range of source ports to be spoofed at random." 
 .TP 
 .B \-r \fIrate\fP
 .RB "Set maximum flooding rate to \fIrate\fP Bps."

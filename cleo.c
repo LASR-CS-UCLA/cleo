@@ -31,7 +31,7 @@ int main(int argc, char** argv)
       exit(1);
     }
   if (strcmp(argv[1],"S") == 0)
-      main_slave();
+      main_slave(argv[2]);
   else if (strcmp(argv[1],"M") == 0)
     main_master(argc,argv);
   else if (strcmp(argv[1],"-v") == 0)

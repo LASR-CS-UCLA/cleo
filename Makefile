@@ -5,6 +5,8 @@ PREFIX = /usr/bin
 # Pathname of directory to install the man page
 MANDIR = /usr/man/man1
 
+DEFINES = -DLINUX -DIP_LEN_HORDER 
+
 INSTALL = /usr/bin/install -c
 INSTALL_PROGRAM = ${INSTALL}
 INSTALL_DATA = ${INSTALL} -m 644
@@ -12,12 +14,19 @@ INSTALL_DATA = ${INSTALL} -m 644
 GCC = gcc
 
 INCLUDE = 
-CFLAGS = -g 
+CFLAGS = -g -c
+COMPILE.c=$(GCC) $(CFLAGS) $(INCLUDE) $(DEFINES)
 
-SRCS = cleo.c master.c slave.c util.c
+.c.o:
+	$(COMPILE.c) $<
+
+SRCS = cleo.c master.c slave.c util.c in_cksum.c trans_check.c \
+	tcp_gen.c ip_gen.c udp_gen.c
+
 OBJS = $(SRCS:.c=.o)
 
 ALL = all
+
 
 all: $(OBJS)
 	$(GCC) -Wall -o cleo $(OBJS)

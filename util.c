@@ -41,7 +41,7 @@ void usage(char* option, char* progname)
     printf("Error specifying %s option\n",option);
   printf("Usage: ");
   printf("\n\t%s -v\n",progname);
-  printf("\t%s S\n",progname);
+  printf("\t%s S myIP\n",progname);
   printf("\t%s M STOP\n",progname);
   printf("\t%s M [ -t type ] [ -d dynamics ] \n\t\t[ -s spoofing ] [ -p packet_size ]\n\t\t[ -P target_port_numbers ] [ -r rate ] \n\t\t-F slavefile -T targetIP\n",progname);
   exit(0);
