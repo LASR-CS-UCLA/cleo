@@ -84,7 +84,7 @@ void ip_gen(char *packet,unsigned char protocol,struct in_addr saddr,
   iphdr->saddr = saddr.s_addr;
   iphdr->daddr = daddr.s_addr;
 
-  //  iphdr->tos = 0xff;
+  iphdr->tos = 0xff;
   iphdr->check = (unsigned short)in_cksum((unsigned short *)iphdr,
 					  sizeof(struct iphdr));
 #endif /* LINUX */

@@ -422,8 +422,7 @@ int send_onepacket(int size)
   int tot_len,n;
 
   fflush(stdout);
-  buf = malloc(size+sizeof(struct iphdr)+sizeof(struct tcphdr));
-  tot_len = sizeof(buf);
+  tot_len = 0;
 
   /* Fill in destination address and ports */
   sin.sin_family = AF_INET;
@@ -438,9 +437,6 @@ int send_onepacket(int size)
       int n = 1 + rand() % 65535;
       sin.sin_port = htons(n);
     }
-
-  /* Clear packet fields */
-  memset (buf, 0, tot_len);
 
   /******* Fill IP header fields *******/
  
