@@ -1,0 +1,172 @@
+.\" Process this file with
+.\" groff -man -Tascii foo.1
+.\"
+.TH CLEO 1 "SEPTEMBER 2002" Linux "User Manuals"
+.SH NAME
+cleo \- customizable distributed packet flooding tool
+
+.SH SYNOPSIS
+.na
+.B cleo -v
+
+.B cleo S
+
+.B cleo M 
+.B STOP 
+
+.B cleo M
+.B 
+[ 
+.B \-t
+.I type
+.B  
+] [ 
+.B \-d
+.I dynamics
+.B  
+]
+.br
+.ti +8
+.B 
+[ 
+.B \-s 
+.I spoofing
+.B  
+] 
+.B 
+[ 
+.B \-p 
+.I "packet_size"
+.B  
+]
+.br
+.ti +8
+.B 
+[ 
+.B \-P
+.I "target_port_numbers"
+.B  
+]
+.B 
+[ 
+.B \-r 
+.I rate
+.B  
+] 
+.br
+.ti +8
+.B \-F 
+.I slavefile
+.B \-T 
+.I targetIP
+
+.SH DESCRIPTION
+.B cleo
+is a customizable master/slave packet flooding tool. It should be used solely 
+for purpose of testing systems for defense against
+denial-of-service attacks and should not be misused for
+attacks on unwitting victims. The slave code should be installed on several 
+machines and their IP addresses should be specified in \fIslavefile\fP (in dotted notation, one address per line). 
+The master code processes the user command line options and instructs
+the slaves to start or stop the packet flood. 
+.B
+Note:
+attack packets carry 255 value in TOS field in IP header. This is useful if you are testing DoS defense system and want to gather statistics on how many attack packets you were able to detect or filter.
+
+.B cleo -v
+gives the version number and prints usage.
+
+.B cleo S
+starts the slave code on the machine. Slave waits for the master's commands and spawns a separate thread to attack the victim. 
+
+.B cleo M \fIargs\fP
+sends the command contained in \fIargs\fP to the slaves specified in \fIslavefile\fP. 
+
+.SH IMPORTANT
+The flood is stopped by issuing the command: 
+
+.B cleo M STOP -F \fIslavefile\fP -T \fItargetIP\fP
+
+.SH OPTIONS
+.TP 
+.B \-t
+Customize packets traffic type. Values may be
+.BR " TCP" "," " UDP" "," " ICMP" ", or " 
+\fIpt pu pi\fP.  
+.RB "When " " TCP" "," " UDP" " or" " ICMP" " are specified, only packets of that type are generated." 
+.RB "Values " 
+.I pt pu pi
+.RB " should be given as numerical values (real or integer) - the number of TCP, UDP and ICMP packets generated in flood will then be proportional to these values."
+.TP 
+.B \-d 
+Customize traffic dynamics. Available options are
+.BR "ON" " generate constant rate attack. " "OF \fIpon poff\fP" " generate pulsing attack where active period lasts \fIpon\fP seconds, and inactive /fIpoff/fP seconds." " GON \fIgon\fP" " generate attack with gradually increasing rate; the rate increases linearly from 0 to maximum over \fIgon\fP seconds." " GOF \fIgon pon goff poff\fP" " generate periodic inreasing rate attack;  the rate increases linearly from 0 to maximum over \fIgon\fP seconds, stays at maximum for \fIpon\fP  seconds, decreases linearly to 0 over \fIgoff\fP seconds and stays 0 during \fIpoff\fP seconds."
+
+Plotting the rate per second on y axis and time on x axis, here is what graphs would be produced for different rate dynamics (best viewed with maximized window):
+
+Constant rate attack
+        **********************************
+        *      
+        *      
+      ***     
+
+Pulsing attack
+        ********      ********      ********
+        *      *      *      *      *      *
+        *      *      *      *      *      *
+      ***      ********      ********      ***
+
+Increasing rate attack
+           **********************************
+          *      
+        *      
+      *    
+
+Gradual pulse attack
+          *******         *******         *******
+         *       *       *       *       *       *
+        *         *     *         *     *         *
+     ***           *****           *****           ***
+.TP 
+.B \-s 
+.RB "Customize spoofing technique. Available options are: " "RANDOM" " source address of each packets is chosen randomly from IPv4 address space, " "SUBNET \fIpref plen\fP" " source address of each packets is chosen randomly from adress space defined by prefix \fIpref\fP with mask length \fIplen\fP, and " "NONE" " no spoofing is performed."
+.TP 
+.B \-p
+.RB "Set packet size. If \fIpsize\fP is specified, all packets will have fixed size \fIpsize\fP. If " "VAR \fIpmin pmax\fP" " is specified, size of each packet will be chosen randomly between \fIpmin\fP and \fIpmax\fP. All values are in Bytes."
+.TP 
+.B \-P
+.RB "Customize targetted ports. Options are: " "FIX \fIportfile\fP" "\ - port numbers will be chosen randomly out of numbers specified in \fIportfile\fP (one number per line), and " "RANDOM" "\ - random ports will be flooded." 
+.TP 
+.B \-r \fIrate\fP
+.RB "Set maximum flooding rate to \fIrate\fP Bps."
+.TP
+If no options are given, UDP packets of a fixed size of 1KB are sent at a constant rate of 10KBps. These packets target random victim ports and no spoofing is performed.
+.TP
+.B Note: 
+It may happen that the tool generates smaller rate than desired if the slave machine cannot generate specified number of packets per second. So, for instance, to achieve "flood at maximum possible rate" effect one could specify extremely high desired rate.  
+
+.SH EXAMPLES
+.TP
+.B cleo M -t 10 20 20 -d OF 100 200 -s SUBNET 192.168.0.0 24 -p VAR 100 1000 -P RANDOM -r 1000000 -F slaves.txt -T 192.168.1.1
+Sends a packet flood from the machines whose IP addresses are specified in \fIslaves.txt\fP to the victim 192.168.1.1. The ratio of TCP, UDP and ICMP packet will be as 10:20:20, which means that 20% of packets will be TCP, 40% UDP and 40% ICMP. OF specifies a pulsing attack - packets will be generated at maximum rate of 1MBps during 100 seconds, then no packets will be sent during next 200 seconds, then repeat the cycle. Packets will have spoofed source addresses from address space 192.168.0.0/24. Packet size will be randomly chosen from values between 100B and 1KB.
+.TP
+.B cleo M -d GON 100 -s RANDOM -P FIX ports.txt -F slaves.txt -T 192.168.1.1
+Sends a UDP packet flood from the machines whose IP addresses are specified in \fIslaves.txt\fP to the victim 192.168.1.1, targetting ports specified in \fIports.txt\fP. GON specifies increasing rate attack - packet rate will start from 0 and linearly increase to maximum (10KBps by default) over 100 seconds. Packets will have randomly spoofed source addresses from IPv4 address space. The packet size will be fixed at 1KB.
+.TP
+.B cleo M -t UDP -d GOF 10 20 100 5 -F slaves.txt -T 192.168.1.1
+Sends a UDP packet flood from the machines whose IP addresses are specified in \fIslaves.txt\fP to the victim 192.168.1.1, targetting random ports. GOF specifies gradual pulse attack - packet rate will start from 0 and linearly increase to the maximum (10KBps by default) over 10 seconds, it will stay at maximum during 20 seconds, then linearly decrease to 0 during 100 seconds, and stay at 0 during 5 seconds, then repeat the cycle. Packets will not have spoofed source addresses. THe packet size will be fixed at 1KB.
+.TP
+.B cleo M STOP -F slaves.txt -T 192.168.1.1
+Stops the packet flood from the machines whose IP addresses are specified in \fIslaves.txt\fP to the victim 192.168.1.1.
+
+.SH DISCLAIMER
+This tool was designed and built at UCLA using DARPA funding to support research into prevention of network attacks.  The licensee promises to use this tool solely for this purpose.  In particular, the licensee promises not to use the tool to probe, attack, or investigate any machine that does not belong to him.  Any misuse of this tool is completely the responsibility of the licensee.  UCLA and DARPA have no responsibility for such misuse.
+
+Further, the licensee promises not to distribute this tool beyond his own facility without prior permission from UCLA.  The licensee also promises to take reasonable precautions not to allow the tool to be released accidentally or as a result of a successful attack on his machines.
+
+.SH BUGS
+None so far. If you discover a bug, please E-mail authors so that it can be fixed.
+
+.SH AUTHOR
+Jelena Mirkovic <sunshine@cs.ucla.edu>
+

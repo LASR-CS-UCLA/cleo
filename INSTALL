@@ -1,0 +1,10 @@
+Modify PREFIX and MANDIR variables in Makefile to desired values.
+To compile run:
+	make depend
+	make
+
+To install, run:
+	make install
+
+For detailed information about options run:
+	man cleo
